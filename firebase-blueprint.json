@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "Cow": {
+      "title": "Cow",
+      "description": "Represents a dairy cow in the farm.",
+      "type": "object",
+      "properties": {
+        "name_tag": { "type": "string", "description": "Unique name or tag for the cow." },
+        "breed": { "type": "string", "description": "Breed of the cow." },
+        "date_of_birth": { "type": "string", "format": "date", "description": "Birth date of the cow." },
+        "is_active": { "type": "boolean", "description": "Whether the cow is currently in the farm." },
+        "userId": { "type": "string", "description": "Owner of the cow." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name_tag", "userId", "is_active"]
+    },
+    "MilkSlip": {
+      "title": "Milk Slip",
+      "description": "Daily record of milk production/sale.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date", "description": "Date of the milk slip." },
+        "liters": { "type": "number", "description": "Quantity of milk in liters." },
+        "fat_percent": { "type": "number", "description": "Fat percentage in the milk." },
+        "snf_percent": { "type": "number", "description": "SNF percentage in the milk." },
+        "rate_per_liter": { "type": "number", "description": "Rate at which milk was sold." },
+        "calculated_income": { "type": "number", "description": "Total income from this slip." },
+        "cow_id": { "type": "string", "description": "ID of the cow, or 'general' if not specific." },
+        "userId": { "type": "string", "description": "Owner of the record." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "liters", "userId", "calculated_income"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Record of farm-related expenses.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date", "description": "Date of the expense." },
+        "amount": { "type": "number", "description": "Amount spent." },
+        "category": { "type": "string", "enum": ["Fodder", "Medical", "Labor", "Other"], "description": "Category of the expense." },
+        "description": { "type": "string", "description": "Brief description." },
+        "cow_id": { "type": "string", "description": "ID of the cow if specific, or null." },
+        "userId": { "type": "string", "description": "Owner of the record." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "amount", "category", "userId"]
+    }
+  },
+  "firestore": {
+    "/cows/{cowId}": {
+      "schema": "Cow",
+      "description": "Collection of cows."
+    },
+    "/milkSlips/{slipId}": {
+      "schema": "MilkSlip",
+      "description": "Collection of milk slips."
+    },
+    "/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Collection of expenses."
+    }
+  }
+}

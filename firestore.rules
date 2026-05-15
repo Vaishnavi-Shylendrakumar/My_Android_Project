@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Common validations
+    function isValidCow(data) {
+      return data.name_tag is string && data.name_tag.size() <= 30 &&
+             data.userId == request.auth.uid &&
+             data.is_active is bool;
+    }
+
+    function isValidMilkSlip(data) {
+      return data.date is string && // Simplified format check
+             data.liters is number && data.liters > 0 &&
+             data.calculated_income is number &&
+             data.userId == request.auth.uid;
+    }
+
+    function isValidExpense(data) {
+      return data.date is string &&
+             data.amount is number && data.amount > 0 &&
+             data.category in ['Fodder', 'Medical', 'Labor', 'Other'] &&
+             data.userId == request.auth.uid;
+    }
+
+    // Collection: Cows
+    match /cows/{cowId} {
+      allow create: if isSignedIn() && isValidCow(incoming()) && 
+                    incoming().keys().hasAll(['name_tag', 'userId', 'is_active', 'createdAt']) &&
+                    incoming().keys().size() == 6; // name_tag, breed, date_of_birth, is_active, userId, createdAt
+      
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && 
+                    isValidCow(incoming()) &&
+                    incoming().userId == existing().userId &&
+                    incoming().createdAt == existing().createdAt;
+      
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Collection: Milk Slips
+    match /milkSlips/{slipId} {
+      allow create: if isSignedIn() && isValidMilkSlip(incoming());
+      
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && 
+                    isValidMilkSlip(incoming()) &&
+                    incoming().userId == existing().userId;
+      
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Collection: Expenses
+    match /expenses/{expenseId} {
+      allow create: if isSignedIn() && isValidExpense(incoming());
+      
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && 
+                    isValidExpense(incoming()) &&
+                    incoming().userId == existing().userId;
+      
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

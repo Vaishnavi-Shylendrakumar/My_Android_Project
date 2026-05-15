@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Libre Baskerville", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-primary: #FFFFFF;
+  --color-secondary: #A0A0A0;
+  --color-profit: #2ECC71;
+  --color-loss: #C62828;
+  --color-app-bg: #0A0A0A;
+  --color-surface: #141414;
+  --color-border: rgba(255, 255, 255, 0.1);
+}
+
+@layer base {
+  body {
+    @apply bg-app-bg text-[#E0E0E0] font-sans antialiased;
+  }
+}
+
+@layer components {
+  .editorial-heading {
+    @apply text-5xl md:text-7xl font-bold leading-[0.85] tracking-tighter;
+  }
+  
+  .editorial-serif {
+    @apply font-serif italic text-white;
+  }
+  
+  .editorial-meta {
+    @apply text-[10px] uppercase tracking-[0.2em] font-medium text-secondary;
+  }
+
+  .editorial-border {
+    @apply border border-border;
+  }
+}
